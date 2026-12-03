@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone.svg">
+<title>Câmera de Segurança</title>
+<style>
+  :root{--bg:#0b0f14;--card:#131a22;--borda:#233040;--txt:#e6edf3;--sub:#8b9bb0;--azul:#2f81f7;--verm:#ff4d4f;--verde:#3fb950;--amar:#d29922}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--borda)}
+  header h1{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:10px}
+  .pill{font-size:12px;padding:4px 10px;border-radius:99px;background:#1d2733;color:var(--sub);white-space:nowrap}
+  .pill.on{background:rgba(63,185,80,.15);color:var(--verde)}
+  .pill.off{background:rgba(255,77,79,.15);color:var(--verm)}
+  main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:980px){main{grid-template-columns:1fr 360px}.lado{grid-row:span 2}}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin:2px 2px 12px}
+  .vivo{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+  .vivo img{width:100%;height:100%;object-fit:contain;display:block}
+  .vivo .aviso{position:absolute;color:var(--sub);font-size:14px}
+  .selos{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+  .selo{font-size:12px;font-weight:700;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.6);display:none}
+  .selo.rec{color:#fff;background:var(--verm)}
+  .selo.mov{color:#000;background:var(--amar)}
+  .selo.vis{display:inline-block}
+  .nivel{position:absolute;left:10px;bottom:10px;width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+  .nivel i{display:block;height:100%;width:0;background:var(--verde);transition:width .15s}
+  .botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  @media(min-width:640px){.botoes{grid-template-columns:repeat(7,1fr)}}
+  @media(max-width:639px){#bTela{display:none}}
+  button,.btn{font:inherit;color:var(--txt);background:#1d2733;border:1px solid var(--borda);border-radius:12px;padding:11px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-size:13px}
+  button:hover,.btn:hover{border-color:#3a4d63}
+  button svg,.btn svg{width:22px;height:22px}
+  button.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
+  button.perigo.ativo{background:var(--verm);border-color:var(--verm)}
+  .linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--borda)}
+  .linha:last-child{border-bottom:0}
+  .linha small{display:block;color:var(--sub);font-size:12px}
+  .chave{position:relative;width:48px;height:28px;flex:none}
+  .chave input{opacity:0;width:0;height:0}
+  .chave span{position:absolute;inset:0;background:#2b3a4d;border-radius:99px;transition:.2s;cursor:pointer}
+  .chave span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .chave input:checked+span{background:var(--verde)}
+  .chave input:checked+span:before{transform:translateX(20px)}
+  input[type=range]{width:100%;accent-color:var(--azul)}
+  .eventos{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+  .eventos li{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--borda);font-size:14px;cursor:pointer}
+  .eventos li b{font-weight:600}
+  .eventos li span{color:var(--sub);font-size:12px;margin-left:auto;white-space:nowrap}
+  .ponto{width:8px;height:8px;border-radius:50%;background:var(--amar);flex:none}
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  select{font:inherit;color:var(--txt);background:#1d2733;border:1px solid var(--borda);border-radius:10px;padding:8px 10px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .clipe{background:#0f151c;border:1px solid var(--borda);border-radius:12px;overflow:hidden;cursor:pointer}
+  .clipe img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+  .clipe div{padding:8px 10px;font-size:13px}
+  .clipe small{color:var(--sub);display:block;margin-top:2px}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;background:#1d2733;color:var(--sub);margin-right:4px}
+  .vazio{color:var(--sub);text-align:center;padding:30px 10px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:none;align-items:center;justify-content:center;padding:12px}
+  .modal.aberto{display:flex}
+  .modal .caixa{width:min(100%,960px);background:var(--card);border:1px solid var(--borda);border-radius:16px;overflow:hidden}
+  .modal video{width:100%;max-height:70vh;background:#000;display:block}
+  .modal .acoes{display:flex;gap:8px;padding:12px;align-items:center;flex-wrap:wrap}
+  .modal .acoes button,.modal .acoes .btn{flex-direction:row;padding:9px 12px}
+  .modal .acoes .titulo{flex:1;min-width:160px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--amar);color:#000;font-weight:600;padding:12px 18px;border-radius:12px;z-index:30;transition:.3s;max-width:92vw}
+  .toast.vis{transform:translateX(-50%) translateY(0);opacity:1}
+  a{color:var(--azul)}
+  .url{word-break:break-all;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="/icone.svg" width="26" height="26" alt=""><span id="nome">Câmera</span></h1>
+  <span class="pill" id="conexao">conectando...</span>
+</header>
+
+<main>
+  <section class="card">
+    <div class="vivo" id="vivo">
+      <span class="aviso" id="aviso">Carregando imagem...</span>
+      <img id="imagem" alt="">
+      <div class="selos"><span class="selo mov" id="seloMov">MOVIMENTO</span><span class="selo rec" id="seloRec">● REC</span></div>
+      <div class="nivel" title="Nível do som"><i id="nivel"></i></div>
+    </div>
+    <div class="botoes">
+      <button id="bOuvir" title="Ouvir o som do ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10v4h4l5 4V6L7 10H3z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Ouvir</button>
+      <button id="bFalar" title="Falar pelo alto-falante do computador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</button>
+      <button id="bAlarme" class="perigo" title="Tocar sirene no computador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18V11a6 6 0 0 1 12 0v7M4 18h16M12 2v2M3 7l1.5 1M21 7l-1.5 1"/></svg>Alarme</button>
+      <a class="btn" href="/foto.jpg" title="Baixar foto agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</a>
+      <button id="bGravar" title="Gravar agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Gravar</button>
+      <button id="bQualidade" title="Economizar dados no celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h3V12H4zM10.5 18h3V8h-3zM17 18h3V4h-3z"/></svg><span id="tQual">HD</span></button>
+      <button id="bTela" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+    </div>
+  </section>
+
+  <aside class="lado" style="display:grid;gap:16px;align-content:start">
+    <section class="card">
+      <h2>Controle</h2>
+      <div class="linha"><div><b>Detecção ativada</b><small>Grava e avisa quando houver movimento</small></div>
+        <label class="chave"><input type="checkbox" id="cArmado"><span></span></label></div>
+      <div class="linha" style="display:block"><div style="display:flex;justify-content:space-between"><b>Sensibilidade</b><span id="tSens" style="color:var(--sub)">6</span></div>
+        <input type="range" min="1" max="10" id="cSens"><small style="color:var(--sub);font-size:12px">Se estiver gravando à toa (luz, cortina), diminua.</small></div>
+      <div class="linha"><div><b>Detectar barulho</b><small>Também grava quando houver som alto</small></div>
+        <label class="chave"><input type="checkbox" id="cSom"><span></span></label></div>
+      <div class="linha"><div><b>Sirene automática</b><small>Toca alarme no computador ao detectar</small></div>
+        <label class="chave"><input type="checkbox" id="cSirene"><span></span></label></div>
+      <div class="linha"><div><b>Avisos neste aparelho</b><small>Notificação enquanto o painel estiver aberto</small></div>
+        <button id="bNotif" style="flex-direction:row;padding:8px 12px">Ativar</button></div>
+      <div class="linha"><div><b>Alertas no celular</b><small>Envia um teste pelo Telegram / ntfy</small></div>
+        <button id="bTeste" style="flex-direction:row;padding:8px 12px">Testar</button></div>
+      <div class="linha" style="display:block"><b>Endereço remoto</b>
+        <div class="url" id="url" style="color:var(--sub)">...</div></div>
+      <div class="linha"><small id="info" style="color:var(--sub)"></small><a href="/sair">Sair</a></div>
+    </section>
+    <section class="card">
+      <h2>Últimos eventos</h2>
+      <ul class="eventos" id="eventos"><li class="vazio" style="cursor:default">Nenhum evento ainda.</li></ul>
+    </section>
+  </aside>
+
+  <section class="card">
+    <h2>Gravações</h2>
+    <div class="filtros">
+      <select id="fDia"><option value="">Todos os dias</option></select>
+      <select id="fMotivo"><option value="">Todos os tipos</option><option value="movimento">Movimento</option><option value="som">Barulho</option><option value="manual">Manual</option></select>
+      <button id="bAtualizar" style="flex-direction:row;padding:8px 12px">Atualizar</button>
+    </div>
+    <div class="grade" id="grade"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="caixa">
+    <video id="player" controls playsinline preload="metadata"></video>
+    <div class="acoes">
+      <div class="titulo" id="mTitulo"></div>
+      <button id="mAnt">◀ Anterior</button>
+      <button id="mProx">Próxima ▶</button>
+      <a class="btn" id="mBaixar" href="#">Baixar</a>
+      <button id="mApagar" class="perigo">Apagar</button>
+      <button id="mFechar">Fechar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const wsURL = p => (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + p;
+let estado = {}, gravacoes = [], listaFiltrada = [], atual = -1;
+
+/* ---------- toast e notificações ---------- */
+let tToast;
+function toast(msg, cor) {
+  const t = $('toast'); t.textContent = msg; t.style.background = cor || 'var(--amar)';
+  t.classList.add('vis'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('vis'), 4500);
+}
+function bip() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25].forEach(d => { const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + d); o.stop(c.currentTime + d + .15); });
+    setTimeout(() => c.close(), 1000);
+  } catch (e) {}
+}
+$('bNotif').onclick = async () => {
+  if (!('Notification' in window)) return toast('Este navegador não suporta notificações.');
+  const r = await Notification.requestPermission();
+  toast(r === 'granted' ? 'Avisos ativados neste aparelho.' : 'Permissão negada.', r === 'granted' ? 'var(--verde)' : null);
+  atualizarBotaoNotif();
+};
+function atualizarBotaoNotif() {
+  const ok = 'Notification' in window && Notification.permission === 'granted';
+  $('bNotif').textContent = ok ? 'Ativo' : 'Ativar'; $('bNotif').classList.toggle('ativo', ok);
+}
+atualizarBotaoNotif();
+
+/* ---------- vídeo ao vivo ---------- */
+let modo = localStorage.getItem('qualidade') || 'hd', wsVideo, urlAnterior;
+$('tQual').textContent = modo === 'hd' ? 'HD' : 'Economia';
+function conectarVideo() {
+  wsVideo = new WebSocket(wsURL('/ws/video?q=' + modo));
+  wsVideo.binaryType = 'blob';
+  wsVideo.onmessage = ev => {
+    const u = URL.createObjectURL(ev.data);
+    $('imagem').src = u; $('aviso').style.display = 'none';
+    if (urlAnterior) URL.revokeObjectURL(urlAnterior); urlAnterior = u;
+  };
+  wsVideo.onclose = () => { $('aviso').style.display = ''; $('aviso').textContent = 'Reconectando vídeo...'; setTimeout(conectarVideo, 2000); };
+}
+conectarVideo();
+$('bQualidade').onclick = () => {
+  modo = modo === 'hd' ? 'eco' : 'hd'; localStorage.setItem('qualidade', modo);
+  $('tQual').textContent = modo === 'hd' ? 'HD' : 'Economia';
+  if (wsVideo && wsVideo.readyState === 1) wsVideo.send(modo);
+};
+$('imagem').ondblclick = $('imagem').onclick = e => { if (innerWidth < 640 || e.type === 'dblclick') $('bTela').onclick(); };
+$('bTela').onclick = () => {
+  const v = $('vivo');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (v.requestFullscreen) v.requestFullscreen();
+  else if ($('imagem').webkitEnterFullscreen) $('imagem').webkitEnterFullscreen();
+};
+
+/* ---------- ouvir ---------- */
+let ctxOuvir, wsOuvir, proxTempo = 0;
+$('bOuvir').onclick = () => {
+  if (wsOuvir) { wsOuvir.onclose = null; wsOuvir.close(); wsOuvir = null; ctxOuvir && ctxOuvir.close(); ctxOuvir = null; $('bOuvir').classList.remove('ativo'); return; }
+  if (estado.microfone === false) return toast('O computador não tem microfone ativo.');
+  ctxOuvir = new (window.AudioContext || window.webkitAudioContext)();
+  ctxOuvir.resume(); proxTempo = 0;
+  wsOuvir = new WebSocket(wsURL('/ws/ouvir')); wsOuvir.binaryType = 'arraybuffer';
+  wsOuvir.onmessage = ev => {
+    const i16 = new Int16Array(ev.data), f = new Float32Array(i16.length);
+    for (let k = 0; k < i16.length; k++) f[k] = i16[k] / 32768;
+    const b = ctxOuvir.createBuffer(1, f.length, 16000); b.copyToChannel ? b.copyToChannel(f, 0) : b.getChannelData(0).set(f);
+    const s = ctxOuvir.createBufferSource(); s.buffer = b; s.connect(ctxOuvir.destination);
+    const agora = ctxOuvir.currentTime;
+    if (proxTempo < agora + 0.05 || proxTempo > agora + 1.0) proxTempo = agora + 0.15;
+    s.start(proxTempo); proxTempo += b.duration;
+  };
+  wsOuvir.onclose = () => { if (wsOuvir) { wsOuvir = null; $('bOuvir').classList.remove('ativo'); toast('Áudio desconectado.'); } };
+  $('bOuvir').classList.add('ativo');
+};
+
+/* ---------- falar ---------- */
+let falando = null;
+$('bFalar').onclick = async () => {
+  if (falando) { pararFala(); return; }
+  if (estado.altofalante === false) return toast('O computador não tem alto-falante ativo.');
+  if (!navigator.mediaDevices || !window.isSecureContext) return toast('Para falar, abra o painel pelo endereço https (remoto) ou no próprio computador.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const fonte = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const mudo = ctx.createGain(); mudo.gain.value = 0;
+    const ws = new WebSocket(wsURL('/ws/falar')); ws.binaryType = 'arraybuffer';
+    const razao = ctx.sampleRate / 16000;
+    proc.onaudioprocess = e => {
+      if (ws.readyState !== 1) return;
+      const ent = e.inputBuffer.getChannelData(0), n = Math.floor(ent.length / razao), sai = new Int16Array(n);
+      for (let i = 0; i < n; i++) {
+        const p = i * razao, a = Math.floor(p), fr = p - a, v = ent[a] + ((ent[a + 1] || ent[a]) - ent[a]) * fr;
+        sai[i] = Math.max(-1, Math.min(1, v * 1.4)) * 32767;
+      }
+      ws.send(sai.buffer);
+    };
+    fonte.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
+    ws.onclose = () => falando && pararFala();
+    falando = { stream, ctx, ws };
+    $('bFalar').classList.add('ativo'); toast('Falando... toque de novo para parar.', 'var(--azul)');
+  } catch (e) { toast('Não consegui acessar seu microfone: ' + e.message); }
+};
+function pararFala() {
+  const f = falando; falando = null; if (!f) return;
+  f.stream.getTracks().forEach(t => t.stop()); f.ctx.close(); try { f.ws.close(); } catch (e) {}
+  $('bFalar').classList.remove('ativo');
+}
+
+/* ---------- alarme, gravar, controles ---------- */
+let alarmeTimer;
+$('bAlarme').onclick = async () => {
+  const b = $('bAlarme');
+  if (b.classList.contains('ativo')) { await api('/api/alarme', { acao: 'parar' }); b.classList.remove('ativo'); clearTimeout(alarmeTimer); return; }
+  if (!confirm('Tocar a sirene no computador por 15 segundos?')) return;
+  const r = await api('/api/alarme', { acao: 'tocar', segundos: 15 });
+  if (!r.ok) return toast('O computador não tem alto-falante ativo.');
+  b.classList.add('ativo'); alarmeTimer = setTimeout(() => b.classList.remove('ativo'), 15000);
+};
+$('bGravar').onclick = async () => { await api('/api/gravar', {}); toast('Gravação iniciada.', 'var(--azul)'); };
+$('bTeste').onclick = async () => {
+  const r = await api('/api/testar-alerta', {});
+  if (!r.telegram && !r.ntfy) toast('Nenhum alerta configurado. Rode o configurador no computador.');
+  else toast('Teste enviado' + (r.telegram ? ' no Telegram' : '') + (r.ntfy ? (r.telegram ? ' e' : '') + ' no ntfy' : '') + '.', 'var(--verde)');
+};
+$('cArmado').onchange = e => api('/api/controle', { armado: e.target.checked });
+$('cSom').onchange = e => api('/api/controle', { detectar_som: e.target.checked });
+$('cSirene').onchange = e => api('/api/controle', { alarme_local: e.target.checked });
+$('cSens').oninput = e => $('tSens').textContent = e.target.value;
+$('cSens').onchange = e => api('/api/controle', { sensibilidade: +e.target.value });
+
+async function api(url, corpo, metodo) {
+  const r = await fetch(url, { method: metodo || 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+  if (r.status === 401) { location.href = '/login'; return {}; }
+  try { return await r.json(); } catch (e) { return {}; }
+}
+
+/* ---------- eventos em tempo real ---------- */
+let historico = [];
+function conectarEventos() {
+  const ws = new WebSocket(wsURL('/ws/eventos'));
+  ws.onopen = () => { $('conexao').textContent = 'online'; $('conexao').className = 'pill on'; };
+  ws.onclose = () => { $('conexao').textContent = 'offline'; $('conexao').className = 'pill off'; setTimeout(conectarEventos, 3000); };
+  ws.onmessage = ev => {
+    const d = JSON.parse(ev.data);
+    if (d.tipo === 'status') mostrarStatus(d);
+    else if (d.tipo === 'historico') { historico = d.itens; desenharEventos(); }
+    else if (d.tipo === 'movimento') {
+      historico.unshift(d); historico = historico.slice(0, 50); desenharEventos();
+      if (d.motivo !== 'manual') {
+        toast(d.texto + ' às ' + d.hora.split(' ')[1]); bip();
+        if ('Notification' in window && Notification.permission === 'granted' && document.hidden)
+          try { new Notification(d.texto, { body: (estado.nome || 'Câmera') + ' • ' + d.hora, icon: '/icone.svg' }); } catch (e) {}
+      }
+    } else if (d.tipo === 'clipe') { gravacoes.unshift(d.clipe); desenharGravacoes(); }
+  };
+}
+function mostrarStatus(s) {
+  estado = s;
+  $('nome').textContent = s.nome; document.title = s.nome + ' • Câmera';
+  $('seloMov').classList.toggle('vis', s.movimento);
+  $('seloRec').classList.toggle('vis', s.gravando);
+  $('nivel').style.width = Math.min(100, s.nivel_audio / 50) + '%';
+  if (document.activeElement !== $('cSens')) { $('cSens').value = s.sensibilidade; $('tSens').textContent = s.sensibilidade; }
+  $('cArmado').checked = s.armado; $('cSom').checked = s.detectar_som; $('cSirene').checked = s.alarme_local;
+  $('url').innerHTML = s.url_publica ? '<a href="' + s.url_publica + '" target="_blank">' + s.url_publica + '</a>' : 'Túnel não ativo (só na rede local).';
+  $('info').textContent = 'Câmera: ' + s.camera + ' • ' + s.fps + ' fps • Disco livre: ' + s.disco_livre_gb + ' GB';
+  if (s.camera !== 'ok') { $('aviso').style.display = ''; $('aviso').textContent = 'Câmera: ' + s.camera; }
+}
+function desenharEventos() {
+  const ul = $('eventos');
+  if (!historico.length) { ul.innerHTML = '<li class="vazio" style="cursor:default">Nenhum evento ainda.</li>'; return; }
+  ul.innerHTML = historico.map(e => `<li data-c="${e.clipe}"><i class="ponto" style="${e.motivo === 'manual' ? 'background:var(--azul)' : ''}"></i><b>${e.texto}</b><span>${e.hora}</span></li>`).join('');
+  ul.querySelectorAll('li').forEach(li => li.onclick = () => {
+    const i = listaFiltrada.findIndex(g => g.nome === li.dataset.c);
+    if (i >= 0) abrir(i); else toast('A gravação ainda está sendo finalizada.', 'var(--azul)');
+  });
+}
+conectarEventos();
+
+/* ---------- gravações ---------- */
+const fmtData = ts => new Date(ts * 1000);
+const dia = ts => fmtData(ts).toLocaleDateString('pt-BR');
+const hora = ts => fmtData(ts).toLocaleTimeString('pt-BR');
+const nomeMotivo = { movimento: 'Movimento', som: 'Barulho', manual: 'Manual' };
+async function carregarGravacoes() {
+  const r = await fetch('/api/gravacoes'); if (r.status === 401) return location.href = '/login';
+  gravacoes = await r.json(); desenharGravacoes();
+}
+function desenharGravacoes() {
+  const dias = [...new Set(gravacoes.map(g => dia(g.inicio)))], sel = $('fDia'), v = sel.value;
+  sel.innerHTML = '<option value="">Todos os dias (' + gravacoes.length + ')</option>' +
+    dias.map(d => `<option ${d === v ? 'selected' : ''}>${d}</option>`).join('');
+  const m = $('fMotivo').value;
+  listaFiltrada = gravacoes.filter(g => (!sel.value || dia(g.inicio) === sel.value) && (!m || g.motivos.includes(m)));
+  const grade = $('grade');
+  if (!listaFiltrada.length) { grade.innerHTML = '<div class="vazio" style="grid-column:1/-1">Nenhuma gravação.</div>'; return; }
+  grade.innerHTML = listaFiltrada.map((g, i) => `
+    <div class="clipe" data-i="${i}">
+      <img loading="lazy" src="${g.foto ? '/gravacoes/' + g.foto : '/icone.svg'}" alt="">
+      <div><b>${hora(g.inicio)}</b> • ${Math.round(g.duracao)}s
+        <small>${dia(g.inicio)} ${g.motivos.map(x => '<span class="tag">' + (nomeMotivo[x] || x) + '</span>').join('')}</small></div>
+    </div>`).join('');
+  grade.querySelectorAll('.clipe').forEach(c => c.onclick = () => abrir(+c.dataset.i));
+}
+function abrir(i) {
+  atual = i; const g = listaFiltrada[i]; if (!g) return;
+  const p = $('player'); p.src = '/gravacoes/' + g.arquivo; p.play().catch(() => {});
+  $('mTitulo').innerHTML = `<b>${dia(g.inicio)} às ${hora(g.inicio)}</b><br><small style="color:var(--sub)">${Math.round(g.duracao)}s • ${(g.tamanho / 1048576).toFixed(1)} MB${g.tem_audio ? ' • com som' : ''}</small>`;
+  $('mBaixar').href = '/gravacoes/' + g.arquivo + '?baixar=1';
+  $('modal').classList.add('aberto');
+}
+function fechar() { $('player').pause(); $('player').removeAttribute('src'); $('player').load(); $('modal').classList.remove('aberto'); }
+$('mFechar').onclick = fechar;
+$('modal').onclick = e => { if (e.target === $('modal')) fechar(); };
+$('mAnt').onclick = () => atual > 0 ? abrir(atual - 1) : toast('Esta é a gravação mais recente.', 'var(--azul)');
+$('mProx').onclick = () => atual < listaFiltrada.length - 1 ? abrir(atual + 1) : toast('Não há gravações mais antigas.', 'var(--azul)');
+$('mApagar').onclick = async () => {
+  const g = listaFiltrada[atual]; if (!g || !confirm('Apagar esta gravação?')) return;
+  await api('/api/gravacoes/' + g.nome, null, 'DELETE');
+  gravacoes = gravacoes.filter(x => x.nome !== g.nome); fechar(); desenharGravacoes();
+};
+document.addEventListener('keydown', e => {
+  if (!$('modal').classList.contains('aberto')) return;
+  if (e.key === 'Escape') fechar(); if (e.key === 'ArrowLeft') $('mAnt').click(); if (e.key === 'ArrowRight') $('mProx').click();
+});
+$('fDia').onchange = $('fMotivo').onchange = desenharGravacoes;
+$('bAtualizar').onclick = carregarGravacoes;
+carregarGravacoes();
+</script>
+</body>
+</html>

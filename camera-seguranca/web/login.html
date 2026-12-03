@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone.svg">
+<title>Câmera de Segurança</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0f14;color:#e6edf3;
+       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  form{width:min(92vw,360px);background:#131a22;border:1px solid #233040;border-radius:16px;padding:28px}
+  h1{font-size:20px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+  p{color:#8b9bb0;margin:0 0 20px;font-size:14px}
+  input{width:100%;padding:14px;border-radius:10px;border:1px solid #2b3a4d;background:#0b0f14;color:#e6edf3;font-size:16px}
+  button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:10px;background:#2f81f7;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .erro{color:#ff7b72;font-size:14px;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <h1><img src="/icone.svg" width="28" height="28" alt="">Câmera de Segurança</h1>
+  <p>Digite a senha para ver a câmera.</p>
+  <input type="password" name="senha" placeholder="Senha" autocomplete="current-password" autofocus required>
+  <button type="submit">Entrar</button>
+  <div class="erro" id="erro"></div>
+</form>
+<script>
+  const e = new URLSearchParams(location.search).get('erro');
+  if (e === 'senha') erro.textContent = 'Senha incorreta.';
+  if (e === 'bloqueado') erro.textContent = 'Muitas tentativas. Aguarde 5 minutos.';
+</script>
+</body>
+</html>

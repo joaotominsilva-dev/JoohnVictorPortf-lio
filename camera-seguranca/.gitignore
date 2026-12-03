@@ -1,0 +1,9 @@
+.venv/
+gravacoes/
+config.json
+config.tmp
+camera.log
+ENDERECO_ATUAL.txt
+cloudflared
+cloudflared.exe
+__pycache__/
