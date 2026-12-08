@@ -49,7 +49,7 @@
 
   /* tela */
   .bezel{
-    height:calc(var(--u)*52); background:#3b3a46; border-radius:calc(var(--u)*3.5) calc(var(--u)*3.5) calc(var(--u)*9) calc(var(--u)*3.5);
+    height:calc(var(--u)*45); background:#3b3a46; border-radius:calc(var(--u)*3.5) calc(var(--u)*3.5) calc(var(--u)*9) calc(var(--u)*3.5);
     padding:calc(var(--u)*3); box-shadow: inset 0 calc(var(--u)*.6) calc(var(--u)*1) #0009, 0 calc(var(--u)*.5) 0 #f6f6f9;
     position:relative
   }
@@ -66,17 +66,18 @@
     background:repeating-linear-gradient(0deg,#0000 0,#0000 calc(var(--u)*.5),#0005 calc(var(--u)*.5),#0005 calc(var(--u)*.8))}
   .row{display:flex; justify-content:space-between; font-size:calc(var(--u)*3); letter-spacing:calc(var(--u)*.2)}
   .row .y{color:#ffe66b; text-shadow:0 0 calc(var(--u)*.9) #ffcc33aa}
+  .row .g{color:#7dffa8; text-shadow:0 0 calc(var(--u)*.9) #3fd07aaa}
   .row .p{color:#ff8ad8; text-shadow:0 0 calc(var(--u)*.9) #ff5ccaaa}
   .mid{display:flex; align-items:center; gap:calc(var(--u)*3)}
-  .chord{font-size:calc(var(--u)*9.5); line-height:1; min-width:calc(var(--u)*38); color:#fff; text-shadow:0 0 calc(var(--u)*1.4) #6ee7ff}
+  .chord{font-size:calc(var(--u)*8.5); line-height:1; min-width:calc(var(--u)*38); color:#fff; text-shadow:0 0 calc(var(--u)*1.4) #6ee7ff}
   .sub{font-size:calc(var(--u)*2.8); line-height:1.35; color:#9ef3ff}
-  canvas#scope{width:100%; height:calc(var(--u)*11); image-rendering:pixelated; display:block}
+  canvas#scope{width:100%; height:calc(var(--u)*8); image-rendering:pixelated; display:block}
   .toast{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9); background:#0a0f22ee; border:calc(var(--u)*.5) solid #ffe66b;
     color:#ffe66b; padding:calc(var(--u)*1.5) calc(var(--u)*3); font-size:calc(var(--u)*3.6); border-radius:calc(var(--u)*1); opacity:0; transition:opacity .15s, transform .15s; white-space:nowrap; z-index:3}
   .toast.show{opacity:1; transform:translate(-50%,-50%) scale(1)}
 
   /* controles */
-  .controls{display:flex; justify-content:space-between; align-items:center; height:calc(var(--u)*46)}
+  .controls{display:flex; justify-content:space-between; align-items:center; height:calc(var(--u)*43)}
   .dwell{width:calc(var(--u)*40); height:calc(var(--u)*40); border-radius:50%; background:radial-gradient(circle,#c3c2cc 55%,#b1b0bc 100%);
     box-shadow:inset 0 calc(var(--u)*.8) calc(var(--u)*1.2) #0003; position:relative}
   .dpad{position:absolute; inset:calc(var(--u)*3); touch-action:none}
@@ -141,6 +142,19 @@
     box-shadow:inset 0 calc(var(--u)*.6) calc(var(--u)*.8) #0008, 0 calc(var(--u)*.4) 0 #f3f3f7; touch-action:none}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:calc(var(--u)*8); height:calc(var(--u)*7); border-radius:calc(var(--u)*1.6);
     background:linear-gradient(#e9e8ef,#b9b8c5); box-shadow:0 calc(var(--u)*.6) 0 #77768a; border:calc(var(--u)*.3) solid #8a8999}
+  .padbox{background:#3b3a46; border-radius:calc(var(--u)*3); padding:calc(var(--u)*1.8) calc(var(--u)*2); display:flex; flex-direction:column; gap:calc(var(--u)*1.6);
+    box-shadow:inset 0 calc(var(--u)*.6) calc(var(--u)*1) #0009, 0 calc(var(--u)*.5) 0 #f6f6f9}
+  .padhead{display:flex; align-items:center; gap:calc(var(--u)*2)}
+  .padhead b{color:#cfcde0; font-size:calc(var(--u)*2.6); letter-spacing:calc(var(--u)*.3); white-space:nowrap}
+  .padhead input[type=range]{height:calc(var(--u)*3); background:#24232c}
+  .padhead input[type=range]::-webkit-slider-thumb{width:calc(var(--u)*6); height:calc(var(--u)*5)}
+  .padhead output{color:#ffe66b; font-weight:800; font-size:calc(var(--u)*2.6); width:calc(var(--u)*6); text-align:right}
+  .padkeys{display:grid; grid-template-columns:repeat(12,1fr); gap:calc(var(--u)*.9)}
+  .pk{height:calc(var(--u)*9); border-radius:calc(var(--u)*1.4); background:linear-gradient(#5d5c68,#3d3c46); box-shadow:0 calc(var(--u)*.6) 0 #1c1b22;
+    color:#dcdbe8; font-weight:900; font-size:calc(var(--u)*2.7); display:flex; align-items:center; justify-content:center; touch-action:none}
+  .pk.down{transform:translateY(calc(var(--u)*.5)); box-shadow:none}
+  .pk.on{background:linear-gradient(#3fd07a,#1f8f4c); color:#fff; box-shadow:0 0 calc(var(--u)*2) #3fd07a, 0 calc(var(--u)*.6) 0 #145c31; animation:breath 3s ease-in-out infinite}
+  @keyframes breath{50%{box-shadow:0 0 calc(var(--u)*4) #3fd07a, 0 calc(var(--u)*.6) 0 #145c31; filter:brightness(1.15)}}
   .foot{text-align:center; font-size:calc(var(--u)*2); color:#8e8c9e; font-weight:700; letter-spacing:calc(var(--u)*.4); margin-top:auto}
 </style>
 </head>
@@ -161,7 +175,7 @@
 
   <div class="bezel">
     <div class="screen">
-      <div class="row"><span>TOM <span class="y" id="sTom">C MAIOR</span></span><span>OIT <span class="y" id="sOit">+0</span></span></div>
+      <div class="row"><span>TOM <span class="y" id="sTom">C MAIOR</span></span><span>PAD <span class="g" id="sPad">--</span></span><span>OIT <span class="y" id="sOit">+0</span></span></div>
       <div class="mid">
         <div class="chord" id="sChord">--</div>
         <div class="sub"><div id="sDeg">TOQUE UM ACORDE</div><div id="sVar">TRÍADE</div></div>
@@ -203,7 +217,10 @@
     <div class="sl"><label>ANDAMENTO</label><input type="range" id="bpm" min="60" max="180" value="96"><output id="oBpm">96 BPM</output></div>
     <div class="sl"><label>VOLUME</label><input type="range" id="vol" min="0" max="100" value="75"><output id="oVol">75</output></div>
   </div>
-  <div class="foot">SEGURE O DIRECIONAL + TOQUE UM ACORDE</div>
+  <div class="padbox">
+    <div class="padhead"><b>PAD DE FUNDO</b><input type="range" id="padVol" min="0" max="100" value="60"><output id="oPad">60</output></div>
+    <div class="padkeys" id="padkeys"></div>
+  </div>
 </div>
 
 <script>
@@ -236,7 +253,7 @@ const RHYTHMS=[
 // direções do D-pad -> variação
 const VARS={C:'TRÍADE',N:'SÉTIMA',NE:'NONA',E:'ADD9',SE:'7SUS4',S:'SUS4',SW:'POWER',W:'SUS2',NW:'SEXTA'};
 
-const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75},
+const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75, padVol:60},
   JSON.parse(localStorage.getItem('acordes16')||'{}'));
 const save=()=>localStorage.setItem('acordes16',JSON.stringify(st));
 let dir='C', playing=false;
@@ -269,6 +286,7 @@ function buildChord(i, v){
 function triadName(i){return buildChord(i,'C').name}
 
 // ---------------- áudio ----------------
+let padBus, padNode=null, padPc=null;
 let ctx, master, synthBus, drumBus, analyser, noiseBuf, organWave;
 function initAudio(){
   if(ctx){ if(ctx.state!=='running') ctx.resume(); return; }
@@ -285,6 +303,12 @@ function initAudio(){
   drumBus.connect(master); master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate); const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
   const re=new Float32Array([0,1,.65,.45,0,.3,0,.18,.12]); organWave=ctx.createPeriodicWave(re,new Float32Array(re.length));
+  // pad de fundo: barramento próprio com reverb longo
+  padBus=ctx.createGain(); padBus.gain.value=st.padVol/100*0.9;
+  const pc=ctx.createConvolver(), pl=ctx.sampleRate*5, pir=ctx.createBuffer(2,pl,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=pir.getChannelData(c); for(let i=0;i<pl;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/pl,1.8);}
+  pc.buffer=pir; const pdry=ctx.createGain(), pwet=ctx.createGain(); pdry.gain.value=.5; pwet.gain.value=.55;
+  padBus.connect(pdry); pdry.connect(master); padBus.connect(pc); pc.connect(pwet); pwet.connect(master);
   nextStep=ctx.currentTime+.05; setInterval(tick,25);
 }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -314,6 +338,39 @@ function playChordVoices(ch,t,vel=1,dur=null){
   const vs=[voice(ch.bass,t,vel*.9,dur)];
   ch.notes.forEach(n=>vs.push(voice(n,t,vel*.85,dur)));
   return vs;
+}
+
+// pad contínuo (estilo louvor): tônica, quinta, oitava e nona, sem terça -> serve para maior e menor
+function makePad(pc){
+  const t=ctx.currentTime, out=ctx.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(1,t+3.5);
+  const filt=ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=1000; filt.Q.value=.8;
+  const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.06; lg.gain.value=500; lfo.connect(lg); lg.connect(filt.frequency);
+  filt.connect(out); out.connect(padBus);
+  const nodes=[lfo], base=36+pc;
+  const layers=[[base,'sawtooth',.07,0],[base+12,'sawtooth',.09,-.35],[base+19,'sawtooth',.07,.35],[base+24,'sawtooth',.06,-.6],
+                [base+26,'sawtooth',.025,.6],[base+12,'triangle',.16,0],[base,'sine',.18,0]];
+  layers.forEach(([m,type,g,pan])=>{
+    [-9,9].forEach((det,j)=>{
+      const o=ctx.createOscillator(), og=ctx.createGain(), p=ctx.createStereoPanner();
+      o.type=type; o.frequency.value=mtof(m); o.detune.value=type==='sine'?0:det; og.gain.value=g/2;
+      p.pan.value=Math.max(-1,Math.min(1,pan+(j?.15:-.15)));
+      o.connect(og); og.connect(p); p.connect(filt); o.start(t); nodes.push(o);
+    });
+  });
+  // brilho (shimmer) agudo com respiração lenta
+  const sh=ctx.createGain(); sh.gain.value=.018; const tl=ctx.createOscillator(), tg=ctx.createGain(); tl.frequency.value=.13; tg.gain.value=.014;
+  tl.connect(tg); tg.connect(sh.gain); sh.connect(out); tl.start(t); nodes.push(tl);
+  [base+36,base+43,base+48].forEach((m,i)=>{const o=ctx.createOscillator(), p=ctx.createStereoPanner(); o.type='sine'; o.frequency.value=mtof(m);
+    p.pan.value=[-.5,.5,0][i]; o.connect(p); p.connect(sh); o.start(t); nodes.push(o);});
+  lfo.start(t);
+  return {stop(){const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t);
+    out.gain.linearRampToValueAtTime(0,t+3); nodes.forEach(n=>n.stop(t+3.2));}};
+}
+function togglePad(pc){
+  initAudio();
+  if(padPc===pc){ padNode.stop(); padNode=null; padPc=null; toast('PAD DESLIGADO'); }
+  else{ if(padNode) padNode.stop(); padNode=makePad(pc); padPc=pc; st.tom=pc; toast('PAD: '+NOTES[pc]); revoice(); }
+  refresh();
 }
 
 // bateria
@@ -397,6 +454,9 @@ function showChord(ch){ $('sChord').textContent=ch.name; $('sDeg').textContent='
 function markKeys(){ document.querySelectorAll('.key').forEach(k=>k.classList.toggle('on',+k.dataset.i===activeKey)); }
 function refresh(){
   $('sTom').textContent=NOTES[st.tom]+' '+st.esc;
+  $('sPad').textContent=padPc===null?'--':NOTES[padPc];
+  document.querySelectorAll('.pk').forEach(k=>k.classList.toggle('on',+k.dataset.pc===padPc));
+  $('padVol').value=st.padVol; $('oPad').textContent=st.padVol;
   $('sOit').textContent=(st.oit>=0?'+':'')+st.oit;
   $('sTim').textContent=TIMBRES[st.tim].id; $('sMod').textContent=MODES[st.mod];
   $('sRit').textContent=RHYTHMS[st.rit].id; $('sPlay').textContent=playing?'▶':'■';
@@ -429,6 +489,10 @@ btn('btnSel',()=>{st.rit=(st.rit+1)%RHYTHMS.length; refresh(); toast('RITMO: '+R
 btn('btnStart',()=>{playing=!playing; if(playing){step=0; nextStep=ctx.currentTime+.06;} refresh(); toast(playing?'▶ PLAY':'■ STOP');});
 // sliders
 $('bpm').addEventListener('input',e=>{st.bpm=+e.target.value; refresh();});
+$('padVol').addEventListener('input',e=>{st.padVol=+e.target.value; if(padBus) padBus.gain.setTargetAtTime(st.padVol/100*0.9,ctx.currentTime,.05); refresh();});
+NOTES.forEach((n,pc)=>{const k=document.createElement('div'); k.className='pk'; k.dataset.pc=pc; k.textContent=n; $('padkeys').appendChild(k);
+  k.addEventListener('pointerdown',e=>{e.preventDefault(); k.classList.add('down'); buzz(); togglePad(pc);});
+  const up=()=>k.classList.remove('down'); k.addEventListener('pointerup',up); k.addEventListener('pointercancel',up); k.addEventListener('pointerleave',up);});
 $('vol').addEventListener('input',e=>{st.vol=+e.target.value; if(master) master.gain.setTargetAtTime(st.vol/100,ctx.currentTime,.02); refresh();});
 
 // D-pad (funciona como joystick)
