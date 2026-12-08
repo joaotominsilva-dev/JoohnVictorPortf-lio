@@ -117,7 +117,7 @@
   .ba em{bottom:calc(var(--u)*-3.2)} .by em{bottom:calc(var(--u)*-3.2)}
 
   /* teclas de acorde */
-  .keys{background:linear-gradient(#b8b7c3,#a9a8b6); border-radius:calc(var(--u)*4); padding:calc(var(--u)*2.4); display:flex; flex-direction:column; gap:calc(var(--u)*2);
+  .keys{touch-action:none; background:linear-gradient(#b8b7c3,#a9a8b6); border-radius:calc(var(--u)*4); padding:calc(var(--u)*2.4); display:flex; flex-direction:column; gap:calc(var(--u)*2);
     box-shadow:inset 0 calc(var(--u)*.6) calc(var(--u)*1) #0003, 0 calc(var(--u)*.5) 0 #eeeef3}
   .krow{display:flex; gap:calc(var(--u)*1.8); justify-content:center}
   .key{
@@ -563,9 +563,9 @@ function stopChord(){
   if(sounding){ sounding.forEach(v=>v.stop()); sounding=null; }
   held=null; activeKey=null; markKeys();
 }
-function keyDown(i){
+function keyDown(i,glide){
   const m=MODES[st.mod];
-  if(m==='TRAVA' && activeKey===i){ stopChord(); return; }
+  if(m==='TRAVA' && activeKey===i){ if(!glide) stopChord(); return; }
   const p=pressed.indexOf(i); if(p>=0) pressed.splice(p,1); pressed.push(i);
   startChord(i);
 }
@@ -607,10 +607,21 @@ for(let i=0;i<7;i++){
   const k=document.createElement('div'); k.className='key'; k.dataset.i=i;
   k.innerHTML='<span class="n"></span><span class="d"></span>';
   (i<4?$('row1'):$('row2')).appendChild(k);
-  k.addEventListener('pointerdown',e=>{e.preventDefault(); try{k.setPointerCapture(e.pointerId)}catch(_){} k.classList.add('down'); buzz(); keyDown(i);});
-  const up=e=>{ if(!k.classList.contains('down')) return; k.classList.remove('down'); keyUp(i); };
-  k.addEventListener('pointerup',up); k.addEventListener('pointercancel',up);
 }
+// deslizar o dedo pelas teclas troca o acorde sem soltar
+const fingers={};
+const keyEl=i=>document.querySelector('.key[data-i="'+i+'"]');
+function keyAt(x,y){ const el=document.elementFromPoint(x,y); const k=el&&el.closest?el.closest('.key'):null; return k?+k.dataset.i:null; }
+function held2(i){ return Object.values(fingers).filter(v=>v===i).length; }
+$('keys').addEventListener('pointerdown',e=>{ const i=keyAt(e.clientX,e.clientY); if(i===null) return; e.preventDefault();
+  fingers[e.pointerId]=i; keyEl(i).classList.add('down'); buzz(); keyDown(i,false); });
+$('keys').addEventListener('pointermove',e=>{ if(!(e.pointerId in fingers)) return;
+  const i=keyAt(e.clientX,e.clientY), cur=fingers[e.pointerId]; if(i===null || i===cur) return;
+  fingers[e.pointerId]=i; keyEl(i).classList.add('down'); buzz(); keyDown(i,true);
+  if(!held2(cur)) keyEl(cur).classList.remove('down'); keyUp(cur); });
+const fingerUp=e=>{ if(!(e.pointerId in fingers)) return; const cur=fingers[e.pointerId]; delete fingers[e.pointerId];
+  if(!held2(cur)){ keyEl(cur).classList.remove('down'); keyUp(cur); } };
+$('keys').addEventListener('pointerup',fingerUp); $('keys').addEventListener('pointercancel',fingerUp);
 // botões simples
 function btn(id,fn){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault(); b.classList.add('down'); buzz(); initAudio(); fn();});
