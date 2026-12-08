@@ -1,6 +1,10 @@
 package com.joohnvictor.acordes16;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.os.Bundle;
@@ -12,6 +16,15 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView web;
+
+    // fone tirado ou conectado: avisa a página para abafar a troca de saída de áudio
+    private final BroadcastReceiver route = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            if (isInitialStickyBroadcast() || web == null) return;
+            web.evaluateJavascript("window.onRouteChange&&window.onRouteChange()", null);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -32,6 +45,15 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         immersive();
+        IntentFilter f = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        f.addAction(Intent.ACTION_HEADSET_PLUG);
+        registerReceiver(route, f);
+    }
+
+    @Override
+    protected void onDestroy() {
+        try { unregisterReceiver(route); } catch (Exception e) { }
+        super.onDestroy();
     }
 
     private void immersive() {

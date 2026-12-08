@@ -155,24 +155,49 @@
   .pk{height:calc(var(--u)*9); border-radius:calc(var(--u)*1.4); background:linear-gradient(#5d5c68,#3d3c46); box-shadow:0 calc(var(--u)*.6) 0 #1c1b22;
     color:#dcdbe8; font-weight:900; font-size:calc(var(--u)*2.7); display:flex; align-items:center; justify-content:center; touch-action:none}
   .pk.down{transform:translateY(calc(var(--u)*.5)); box-shadow:none}
-  .pk.on{background:linear-gradient(#3fd07a,#1f8f4c); color:#fff; box-shadow:0 0 calc(var(--u)*2) #3fd07a, 0 calc(var(--u)*.6) 0 #145c31; animation:breath 3s ease-in-out infinite}
+  .pk.on{background:linear-gradient(#3fd07a,#1f8f4c); color:#fff; box-shadow:0 0 calc(var(--u)*2) #3fd07a, 0 calc(var(--u)*.6) 0 #145c31; }
   @keyframes breath{50%{box-shadow:0 0 calc(var(--u)*4) #3fd07a, 0 calc(var(--u)*.6) 0 #145c31; filter:brightness(1.15)}}
+  .tabs{display:flex; align-items:center; gap:calc(var(--u)*2); height:calc(var(--u)*9)}
+  .tb{flex:1; height:100%; border-radius:calc(var(--u)*2.4); display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:calc(var(--u)*3.4); letter-spacing:calc(var(--u)*.4); color:var(--ink);
+    background:linear-gradient(#d9d8e0,#b3b2be); box-shadow:0 calc(var(--u)*.7) 0 #8d8c9b, inset 0 calc(var(--u)*.4) 0 #f4f4f8; touch-action:none}
+  .tb.on{background:linear-gradient(#8a7fc6,#5d538f); color:#fff; box-shadow:0 calc(var(--u)*.7) 0 #3e3768}
+  .tab{display:flex; flex-direction:column; gap:calc(var(--u)*2.4); flex:1; min-height:0}
+  .hidden{display:none !important}
+  .pscreen{background:radial-gradient(ellipse at center,#14203f 0%,#0a0f22 75%); border-radius:calc(var(--u)*3); border:calc(var(--u)*1.6) solid #3b3a46;
+    padding:calc(var(--u)*2) calc(var(--u)*3); font-family:"Courier New",monospace; font-weight:700; color:#9ef3ff; text-align:center}
+  .pnow{font-size:calc(var(--u)*11); line-height:1.1; color:#fff; text-shadow:0 0 calc(var(--u)*1.6) #3fd07a}
+  .pinfo{font-size:calc(var(--u)*2.8); letter-spacing:calc(var(--u)*.2)} .pinfo b{color:#ffe66b}
+  .bigpads{display:grid; grid-template-columns:repeat(3,1fr); gap:calc(var(--u)*2.4); flex:1}
+  .bp{border-radius:calc(var(--u)*3); background:linear-gradient(#5d5c68,#3d3c46); box-shadow:0 calc(var(--u)*1) 0 #1c1b22;
+    color:#e6e5f0; font-weight:900; font-size:calc(var(--u)*10); display:flex; align-items:center; justify-content:center; touch-action:none; position:relative; overflow:hidden}
+  .bp.down{transform:translateY(calc(var(--u)*.8)); box-shadow:none}
+  .bp.on{background:linear-gradient(#3fd07a,#1f8f4c); color:#fff; box-shadow:0 0 calc(var(--u)*3) #3fd07a, 0 calc(var(--u)*1) 0 #145c31}
+  .bp.on::after{content:""; position:absolute; inset:0; background:#fff; opacity:0; animation:glowp 3s ease-in-out infinite}
+  @keyframes glowp{50%{opacity:.18}}
+  .pstop{height:calc(var(--u)*13); border-radius:calc(var(--u)*3); background:radial-gradient(circle at 50% 35%,#ef4a52,var(--red)); color:#fff; font-weight:900;
+    font-size:calc(var(--u)*5); display:flex; align-items:center; justify-content:center; box-shadow:0 calc(var(--u)*1) 0 #8c161c; touch-action:none; letter-spacing:calc(var(--u)*.4)}
+  .pstop.down{transform:translateY(calc(var(--u)*.8)); box-shadow:none}
+  .seg{display:flex; gap:calc(var(--u)*1.4)}
+  .seg div{flex:1; height:calc(var(--u)*10); border-radius:calc(var(--u)*2.2); display:flex; align-items:center; justify-content:center; font-weight:900;
+    font-size:calc(var(--u)*3.2); color:var(--ink); background:linear-gradient(#d9d8e0,#b3b2be); box-shadow:0 calc(var(--u)*.6) 0 #8d8c9b; touch-action:none}
+  .seg div.on{background:linear-gradient(#8a7fc6,#5d538f); color:#fff; box-shadow:0 calc(var(--u)*.6) 0 #3e3768}
+  .seglbl{font-size:calc(var(--u)*2.6); font-weight:800; color:var(--ink); letter-spacing:calc(var(--u)*.3); margin-bottom:calc(var(--u)*-1.2)}
+  .pk.on{animation:none}
   .foot{text-align:center; font-size:calc(var(--u)*2); color:#8e8c9e; font-weight:700; letter-spacing:calc(var(--u)*.4); margin-top:auto}
 </style>
 </head>
 <body>
 <div class="console" id="console">
+  <div class="tabs">
+    <div class="tb on" data-tab="tabCtl">CONTROLE</div>
+    <div class="tb" data-tab="tabPads">PADS</div>
+    <div class="led" id="led"></div>
+  </div>
+  <div class="tab" id="tabCtl">
   <div class="shoulders">
     <div class="sh" id="btnL">L <small>TOM ▼</small></div>
     <div class="sh" id="btnR"><small>TOM ▲</small> R</div>
-  </div>
-
-  <div class="head">
-    <div class="brand">ACORDES <b>16-BIT</b></div>
-    <div class="right">
-      <div class="dots"><i style="background:var(--red)"></i><i style="background:var(--yel)"></i><i style="background:var(--grn)"></i><i style="background:var(--blu)"></i></div>
-      <div class="led" id="led"></div>
-    </div>
   </div>
 
   <div class="bezel">
@@ -223,6 +248,18 @@
     <div class="padhead"><b id="padStyleBtn" class="pst">PAD <span id="padStyleName">ANGELICAL</span> ⇄</b><input type="range" id="padVol" min="0" max="100" value="60"><output id="oPad">60</output></div>
     <div class="padkeys" id="padkeys"></div>
   </div>
+  </div>
+
+  <div class="tab hidden" id="tabPads">
+    <div class="pscreen"><div class="pnow" id="pNow">--</div><div class="pinfo">PAD <b id="pStyle">ANGELICAL</b> · TRANSIÇÃO <b id="pFade">MÉDIA</b></div></div>
+    <div class="bigpads" id="bigpads"></div>
+    <div class="pstop" id="pStop">■ PARAR PAD</div>
+    <div class="seglbl">ESTILO</div>
+    <div class="seg" id="segStyle"><div data-v="0">ANGELICAL</div><div data-v="1">16-BIT</div></div>
+    <div class="seglbl">TRANSIÇÃO</div>
+    <div class="seg" id="segFade"><div data-v="0">RÁPIDA</div><div data-v="1">MÉDIA</div><div data-v="2">LENTA</div></div>
+    <div class="sl"><label>VOLUME PAD</label><input type="range" id="padVol2" min="0" max="100" value="60"><output id="oPad2">60</output></div>
+  </div>
 </div>
 
 <script src="piano.js"></script>
@@ -264,7 +301,7 @@ const RHYTHMS=[
 // direções do D-pad -> variação
 const VARS={C:'TRÍADE',N:'SÉTIMA',NE:'NONA',E:'ADD9',SE:'7SUS4',S:'SUS4',SW:'POWER',W:'SUS2',NW:'SEXTA'};
 
-const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75, padVol:60, padStyle:0},
+const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75, padVol:60, padStyle:0, padFade:1},
   JSON.parse(localStorage.getItem('acordes16v2')||'{}'));
 const save=()=>localStorage.setItem('acordes16v2',JSON.stringify(st));
 let dir='C', playing=false;
@@ -298,6 +335,7 @@ function triadName(i){return buildChord(i,'C').name}
 
 // ---------------- áudio ----------------
 let padBus, padNode=null, padPc=null;
+let outGain;
 let ctx, master, synthBus, drumBus, analyser, noiseBuf, organWave;
 const pianoBufs={}; let pianoKeys=[];
 function hallIR(sec,curve){
@@ -315,23 +353,27 @@ function loadPiano(){
 }
 function initAudio(){
   if(ctx){ if(ctx.state!=='running') ctx.resume(); return; }
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const AC=window.AudioContext||window.webkitAudioContext;
+  try{ ctx=new AC({latencyHint:'balanced'}); }catch(_){ ctx=new AC(); }
+  ctx.onstatechange=()=>{ if(ctx.state!=='running' && !document.hidden) ctx.resume(); };
   master=ctx.createGain(); master.gain.value=st.vol/100;
   const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.3;
+  const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=2; lim.ratio.value=20; lim.attack.value=.002; lim.release.value=.15;
+  const out=ctx.createGain(); out.gain.value=.85;
   analyser=ctx.createAnalyser(); analyser.fftSize=1024;
   synthBus=ctx.createGain(); drumBus=ctx.createGain(); drumBus.gain.value=.6;
   // reverb de salão (igreja)
-  const conv=ctx.createConvolver(); conv.buffer=hallIR(3.4,2.2);
+  const conv=ctx.createConvolver(); conv.buffer=hallIR(3.6,2);
   const wet=ctx.createGain(); wet.gain.value=.38;
   synthBus.connect(master); synthBus.connect(conv); conv.connect(wet); wet.connect(master);
-  drumBus.connect(master); master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
+  drumBus.connect(master); master.connect(comp); comp.connect(lim); lim.connect(out); out.connect(analyser); analyser.connect(ctx.destination); outGain=out;
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate); const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
   const re=new Float32Array([0,1,.5,.28,.12,.08,0,.04]); organWave=ctx.createPeriodicWave(re,new Float32Array(re.length));
   // pad de fundo: barramento próprio com reverb bem longo
   padBus=ctx.createGain(); padBus.gain.value=st.padVol/100*1.8;
-  const pc=ctx.createConvolver(); pc.buffer=hallIR(7,1.6);
-  const pdry=ctx.createGain(), pwet=ctx.createGain(); pdry.gain.value=.45; pwet.gain.value=.85;
-  padBus.connect(pdry); pdry.connect(master); padBus.connect(pc); pc.connect(pwet); pwet.connect(master);
+  // um só reverb para tudo (menos processamento = sem falhas no áudio)
+  const pdry=ctx.createGain(), psend=ctx.createGain(); pdry.gain.value=.5; psend.gain.value=2.2;
+  padBus.connect(pdry); pdry.connect(master); padBus.connect(psend); psend.connect(conv);
   loadPiano();
   nextStep=ctx.currentTime+.05; setInterval(tick,25);
 }
@@ -395,9 +437,15 @@ function playChordVoices(ch,t,vel=1,dur=null){
 }
 
 const PAD_STYLES=['ANGELICAL','16-BIT'];
+const PAD_FADES=[{id:'RÁPIDA',t:.5},{id:'MÉDIA',t:1.2},{id:'LENTA',t:2.5}];
+const curve=(up)=>{const n=64,a=new Float32Array(n); for(let i=0;i<n;i++){const x=i/(n-1); a[i]=up?Math.sin(x*Math.PI/2):Math.cos(x*Math.PI/2);} return a;};
+function padFadeIn(out,t){ out.gain.setValueAtTime(0,t); out.gain.setValueCurveAtTime(curve(true),t,PAD_FADES[st.padFade].t); }
+function padFadeOut(out,nodes){ const t=ctx.currentTime, d=PAD_FADES[st.padFade].t, v=out.gain.value;
+  if(out.gain.cancelAndHoldAtTime) out.gain.cancelAndHoldAtTime(t); else { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(v,t); }
+  const c=curve(false).map(x=>x*Math.max(v,.0001)); out.gain.setValueCurveAtTime(c,t+.01,d); nodes.forEach(n=>n.stop(t+d+.15)); }
 // pad 16-bit (o primeiro): serras com filtro e brilho
 function makePadBit(pc){
-  const t=ctx.currentTime, out=ctx.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(1,t+3.5);
+  const t=ctx.currentTime, out=ctx.createGain(); padFadeIn(out,t);
   const filt=ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=1000; filt.Q.value=.8;
   const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.06; lg.gain.value=500; lfo.connect(lg); lg.connect(filt.frequency);
   filt.connect(out); out.connect(padBus);
@@ -417,12 +465,11 @@ function makePadBit(pc){
   [base+36,base+43,base+48].forEach((m,i)=>{const o=ctx.createOscillator(), p=ctx.createStereoPanner(); o.type='sine'; o.frequency.value=mtof(m);
     p.pan.value=[-.5,.5,0][i]; o.connect(p); p.connect(sh); o.start(t); nodes.push(o);});
   lfo.start(t);
-  return {stop(){const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t);
-    out.gain.linearRampToValueAtTime(0,t+3); nodes.forEach(n=>n.stop(t+3.2));}};
+  return {stop(){ padFadeOut(out,nodes); }};
 }
 // pad angelical: cordas suaves + coral + brilho agudo, sem terça (serve para maior e menor)
 function makePad(pc){
-  const t=ctx.currentTime, out=ctx.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(1,t+4);
+  const t=ctx.currentTime, out=ctx.createGain(); padFadeIn(out,t);
   out.connect(padBus);
   const nodes=[], base=36+pc;
   const lfo=(fr,amt,target)=>{const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=fr; g.gain.value=amt; o.connect(g); g.connect(target); o.start(t); nodes.push(o);};
@@ -432,7 +479,7 @@ function makePad(pc){
   // 2) cordas bem filtradas, abrindo e fechando devagar
   const sf=ctx.createBiquadFilter(); sf.type='lowpass'; sf.frequency.value=650; sf.Q.value=.3; lfo(.05,220,sf.frequency);
   const sg=ctx.createGain(); sg.gain.value=1; sf.connect(sg); sg.connect(out);
-  [[base+12,-.5],[base+19,.5],[base+24,-.2],[base+26,.3]].forEach(([m,p])=>[-11,11].forEach(d=>{
+  [[base+12,-.5],[base+19,.5],[base+24,-.2]].forEach(([m,p])=>[-11,11].forEach(d=>{
     const o=ctx.createOscillator(), g=ctx.createGain(), pn=pan(p+d/40); o.type='sawtooth'; o.frequency.value=mtof(m); o.detune.value=d; g.gain.value=.022;
     o.connect(g); g.connect(pn); pn.connect(sf); o.start(t); nodes.push(o);}));
   // 3) coral "aah" distante
@@ -448,8 +495,7 @@ function makePad(pc){
   const sh=ctx.createGain(); sh.gain.value=.012; lfo(.11,.01,sh.gain); sh.connect(out);
   [[base+36,-.6],[base+43,.6],[base+48,0],[base+50,.3]].forEach(([m,p])=>{const o=ctx.createOscillator(), pn=pan(p); o.type='sine'; o.frequency.value=mtof(m);
     o.connect(pn); pn.connect(sh); o.start(t); nodes.push(o);});
-  return {stop(){const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t);
-    out.gain.linearRampToValueAtTime(0,t+3.5); nodes.forEach(n=>n.stop(t+3.7));}};
+  return {stop(){ padFadeOut(out,nodes); }};
 }
 function togglePad(pc){
   initAudio();
@@ -540,7 +586,11 @@ function markKeys(){ document.querySelectorAll('.key').forEach(k=>k.classList.to
 function refresh(){
   $('sTom').textContent=NOTES[st.tom]+' '+st.esc;
   $('sPad').textContent=padPc===null?'--':NOTES[padPc];
-  document.querySelectorAll('.pk').forEach(k=>k.classList.toggle('on',+k.dataset.pc===padPc));
+  document.querySelectorAll('.pk,.bp').forEach(k=>k.classList.toggle('on',+k.dataset.pc===padPc));
+  $('pNow').textContent=padPc===null?'--':NOTES[padPc]; $('pStyle').textContent=PAD_STYLES[st.padStyle]; $('pFade').textContent=PAD_FADES[st.padFade].id;
+  document.querySelectorAll('#segStyle div').forEach(d=>d.classList.toggle('on',+d.dataset.v===st.padStyle));
+  document.querySelectorAll('#segFade div').forEach(d=>d.classList.toggle('on',+d.dataset.v===st.padFade));
+  $('padVol2').value=st.padVol; $('oPad2').textContent=st.padVol;
   $('padStyleName').textContent=PAD_STYLES[st.padStyle];
   $('padVol').value=st.padVol; $('oPad').textContent=st.padVol;
   $('sOit').textContent=(st.oit>=0?'+':'')+st.oit;
@@ -575,10 +625,26 @@ btn('btnSel',()=>{st.rit=(st.rit+1)%RHYTHMS.length; refresh(); toast('RITMO: '+R
 btn('btnStart',()=>{playing=!playing; if(playing){step=0; nextStep=ctx.currentTime+.06;} refresh(); toast(playing?'▶ PLAY':'■ STOP');});
 // sliders
 $('bpm').addEventListener('input',e=>{st.bpm=+e.target.value; refresh();});
-$('padStyleBtn').addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); initAudio();
-  st.padStyle=(st.padStyle+1)%PAD_STYLES.length; toast('PAD: '+PAD_STYLES[st.padStyle]);
-  if(padPc!==null){ padNode.stop(); padNode=st.padStyle?makePadBit(padPc):makePad(padPc); }
-  refresh();});
+function setPadStyle(v){ initAudio(); if(v===st.padStyle) return; st.padStyle=v; toast('PAD: '+PAD_STYLES[v]);
+  if(padPc!==null){ padNode.stop(); padNode=st.padStyle?makePadBit(padPc):makePad(padPc); } refresh(); }
+$('padStyleBtn').addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); setPadStyle((st.padStyle+1)%PAD_STYLES.length);});
+document.querySelectorAll('#segStyle div').forEach(d=>d.addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); setPadStyle(+d.dataset.v);}));
+document.querySelectorAll('#segFade div').forEach(d=>d.addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); st.padFade=+d.dataset.v; refresh();}));
+$('pStop').addEventListener('pointerdown',e=>{e.preventDefault(); $('pStop').classList.add('down'); buzz();
+  if(padNode){ padNode.stop(); padNode=null; padPc=null; refresh(); }});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('pStop').addEventListener(ev,()=>$('pStop').classList.remove('down')));
+let curTab='tabCtl';
+document.querySelectorAll('.tb').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); curTab=b.dataset.tab;
+  document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==curTab));}));
+NOTES.forEach((n,pc)=>{const k=document.createElement('div'); k.className='bp'; k.dataset.pc=pc; k.textContent=n; $('bigpads').appendChild(k);
+  k.addEventListener('pointerdown',e=>{e.preventDefault(); k.classList.add('down'); buzz(); togglePad(pc);});
+  const up=()=>k.classList.remove('down'); k.addEventListener('pointerup',up); k.addEventListener('pointercancel',up); k.addEventListener('pointerleave',up);});
+$('padVol2').addEventListener('input',e=>{st.padVol=+e.target.value; if(padBus) padBus.gain.setTargetAtTime(st.padVol/100*1.8,ctx.currentTime,.05); refresh();});
+// fone desconectado / troca de saída: abaixa rápido e volta, sem estalo
+window.onRouteChange=function(){ if(!ctx) return; const t=ctx.currentTime;
+  outGain.gain.cancelScheduledValues(t); outGain.gain.setTargetAtTime(0,t,.008); outGain.gain.setTargetAtTime(.85,t+.45,.08);
+  if(ctx.state!=='running') ctx.resume(); };
 $('padVol').addEventListener('input',e=>{st.padVol=+e.target.value; if(padBus) padBus.gain.setTargetAtTime(st.padVol/100*1.8,ctx.currentTime,.05); refresh();});
 NOTES.forEach((n,pc)=>{const k=document.createElement('div'); k.className='pk'; k.dataset.pc=pc; k.textContent=n; $('padkeys').appendChild(k);
   k.addEventListener('pointerdown',e=>{e.preventDefault(); k.classList.add('down'); buzz(); togglePad(pc);});
@@ -610,6 +676,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stopChor
 const sc=$('scope'), g2=sc.getContext('2d'); let buf;
 function draw(){
   requestAnimationFrame(draw);
+  if(typeof curTab!=='undefined' && curTab!=='tabCtl') return;
   g2.fillStyle='#0a0f22'; g2.fillRect(0,0,sc.width,sc.height);
   g2.fillStyle='#16244a'; for(let x=0;x<sc.width;x+=8) g2.fillRect(x,sc.height/2,1,1);
   if(!analyser) return;
