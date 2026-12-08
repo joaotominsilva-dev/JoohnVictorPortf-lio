@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 SDK_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 [ -f "$SDK_JAR" ] || SDK_JAR=$(ls /usr/lib/android-sdk/platforms/*/android.jar | head -1)
 B=build; rm -rf $B; mkdir -p $B/gen $B/obj $B/assets dist
-cp web/index.html $B/assets/
+cp web/index.html web/piano.js $B/assets/
 aapt package -f -m -J $B/gen -M android/AndroidManifest.xml -S android/res -A $B/assets -I "$SDK_JAR" -0 arsc -F $B/app.unsigned.apk
 javac --release 8 -nowarn -d $B/obj -classpath "$SDK_JAR" $(find android/src $B/gen -name '*.java') 2>&1 | grep -v "warning" || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj

@@ -148,6 +148,8 @@
   .padhead b{color:#cfcde0; font-size:calc(var(--u)*2.6); letter-spacing:calc(var(--u)*.3); white-space:nowrap}
   .padhead input[type=range]{height:calc(var(--u)*3); background:#24232c}
   .padhead input[type=range]::-webkit-slider-thumb{width:calc(var(--u)*6); height:calc(var(--u)*5)}
+  .pst{background:#24232c; border-radius:calc(var(--u)*1.2); padding:calc(var(--u)*.8) calc(var(--u)*1.6); touch-action:none}
+  .pst span{color:#7dffa8}
   .padhead output{color:#ffe66b; font-weight:800; font-size:calc(var(--u)*2.6); width:calc(var(--u)*6); text-align:right}
   .padkeys{display:grid; grid-template-columns:repeat(12,1fr); gap:calc(var(--u)*.9)}
   .pk{height:calc(var(--u)*9); border-radius:calc(var(--u)*1.4); background:linear-gradient(#5d5c68,#3d3c46); box-shadow:0 calc(var(--u)*.6) 0 #1c1b22;
@@ -184,7 +186,7 @@
       <div class="row"><span>♪ <span id="sTim">SERRA</span></span><span class="p" id="sMod">SUSTENTA</span><span>♫ <span id="sRit">POP</span> <span id="sPlay">■</span></span></div>
       <div class="toast" id="toast"></div>
     </div>
-    <div class="lbl">STEREO · 16-BIT SOUND</div>
+    <div class="lbl">STEREO · PIANO DE CAUDA</div>
   </div>
 
   <div class="controls">
@@ -218,11 +220,12 @@
     <div class="sl"><label>VOLUME</label><input type="range" id="vol" min="0" max="100" value="75"><output id="oVol">75</output></div>
   </div>
   <div class="padbox">
-    <div class="padhead"><b>PAD DE FUNDO</b><input type="range" id="padVol" min="0" max="100" value="60"><output id="oPad">60</output></div>
+    <div class="padhead"><b id="padStyleBtn" class="pst">PAD <span id="padStyleName">ANGELICAL</span> ⇄</b><input type="range" id="padVol" min="0" max="100" value="60"><output id="oPad">60</output></div>
     <div class="padkeys" id="padkeys"></div>
   </div>
 </div>
 
+<script src="piano.js"></script>
 <script>
 "use strict";
 // ---------------- estado ----------------
@@ -230,15 +233,22 @@ const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SCALES={MAIOR:[0,2,4,5,7,9,11], MENOR:[0,2,3,5,7,8,10]};
 const ROMAN=['I','II','III','IV','V','VI','VII'];
 const TIMBRES=[
-  {id:'SERRA',    osc:[{t:'sawtooth',d:-6},{t:'sawtooth',d:6}], cut:2800,q:1.2, a:.01,dc:.35,s:.7, r:.35,g:.13},
-  {id:'QUADRADA', osc:[{t:'square'}],                          cut:6000,q:.5,  a:.004,dc:.12,s:.6,r:.12,g:.10},
-  {id:'PAD',      osc:[{t:'sawtooth',d:-12},{t:'sawtooth',d:12},{t:'triangle',r:.5,g:.6}], cut:1300,q:2, a:.45,dc:1,s:.85,r:1.4,g:.10},
-  {id:'ÓRGÃO',    osc:[{t:'organ'}],                           cut:7000,q:.5,  a:.01,dc:.1,s:1,  r:.09,g:.16},
-  {id:'E-PIANO',  osc:[{t:'sine'},{t:'sine',r:2,g:.35},{t:'triangle',r:4,g:.08}], cut:5000,q:.5, a:.004,dc:1.3,s:.22,r:.45,g:.24},
-  {id:'SENOIDE',  osc:[{t:'sine'}],                            cut:9000,q:.5,  a:.015,dc:.2,s:.85,r:.3, g:.26},
-  {id:'TRIÂNGULO',osc:[{t:'triangle'}],                        cut:9000,q:.5,  a:.01,dc:.2,s:.8, r:.25,g:.26},
-  {id:'CRISTAL',  osc:[{t:'sine'},{t:'sine',r:3.01,g:.4},{t:'sine',r:5.98,g:.15}], cut:9000,q:.5, a:.003,dc:1.6,s:.1,r:.9,g:.2},
+  {id:'PIANO',        piano:1, pg:1},
+  {id:'PIANO+CORDAS', piano:1, pg:.85, layer:'CORDAS'},
+  {id:'PIANO+CORAL',  piano:1, pg:.85, layer:'CORAL'},
+  {id:'CORDAS', osc:[{t:'sawtooth',d:-12},{t:'sawtooth',d:12},{t:'sawtooth',r:.5,g:.35}], cut:1700,q:.4, a:.45,dc:1,s:.95,r:1.3,g:.065},
+  {id:'CORAL',  choir:1, a:.5, dc:1, s:1, r:1.4, g:.13},
+  {id:'ÓRGÃO',  osc:[{t:'organ'}], cut:4200,q:.4, a:.08,dc:.1,s:1,r:.45,g:.11},
+  {id:'E-PIANO',osc:[{t:'sine'},{t:'sine',r:2,g:.3},{t:'triangle',r:4,g:.05}], cut:4000,q:.4, a:.005,dc:1.6,s:.2,r:.6,g:.22},
+  {id:'SINOS',  osc:[{t:'sine'},{t:'sine',r:3.01,g:.35},{t:'sine',r:5.98,g:.12}], cut:8000,q:.4, a:.003,dc:2,s:.08,r:1.4,g:.18},
+  // estilo 16-bit
+  {id:'BIT SERRA',    osc:[{t:'sawtooth',d:-6},{t:'sawtooth',d:6}], cut:2800,q:1.2, a:.01,dc:.35,s:.7, r:.35,g:.13},
+  {id:'BIT QUADRADA', osc:[{t:'square'}],                          cut:6000,q:.5,  a:.004,dc:.12,s:.6,r:.12,g:.10},
+  {id:'BIT PAD',      osc:[{t:'sawtooth',d:-12},{t:'sawtooth',d:12},{t:'triangle',r:.5,g:.6}], cut:1300,q:2, a:.45,dc:1,s:.85,r:1.4,g:.10},
+  {id:'BIT SENOIDE',  osc:[{t:'sine'}],                            cut:9000,q:.5,  a:.015,dc:.2,s:.85,r:.3, g:.26},
+  {id:'BIT TRIÂNGULO',osc:[{t:'triangle'}],                        cut:9000,q:.5,  a:.01,dc:.2,s:.8, r:.25,g:.26},
 ];
+const LAYERS={};
 const MODES=['SUSTENTA','TRAVA','ARPEJO','PULSO'];
 const RHYTHMS=[
   {id:'POP',   k:'x.......x.x.....', s:'....x.......x...', h:'x.x.x.x.x.x.x.x.'},
@@ -248,14 +258,15 @@ const RHYTHMS=[
   {id:'BOSSA', k:'x..xx..xx..xx..x', s:'x..x..x...x..x..', h:'x.x.x.x.x.x.x.x.', rim:1},
   {id:'LO-FI', k:'x.....x...x.....', s:'....x.......x...', h:'x.xxx.x.x.xxx.x.', swing:1},
   {id:'DEMBOW',k:'x...x...x...x...', s:'...x..x....x..x.', h:'x.x.x.x.x.x.x.x.'},
+  {id:'BALADA', k:'x.......x.......', s:'....x.......x...', h:'x.x.x.x.x.x.x.x.', rim:1},
   {id:'CHIP',  k:'x...x...x...x...', s:'....x.......x...', h:'xxxxxxxxxxxxxxxx', chip:1},
 ];
 // direções do D-pad -> variação
 const VARS={C:'TRÍADE',N:'SÉTIMA',NE:'NONA',E:'ADD9',SE:'7SUS4',S:'SUS4',SW:'POWER',W:'SUS2',NW:'SEXTA'};
 
-const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75, padVol:60},
-  JSON.parse(localStorage.getItem('acordes16')||'{}'));
-const save=()=>localStorage.setItem('acordes16',JSON.stringify(st));
+const st=Object.assign({tom:0, esc:'MAIOR', oit:0, tim:0, mod:0, rit:0, bpm:96, vol:75, padVol:60, padStyle:0},
+  JSON.parse(localStorage.getItem('acordes16v2')||'{}'));
+const save=()=>localStorage.setItem('acordes16v2',JSON.stringify(st));
 let dir='C', playing=false;
 
 // ---------------- teoria ----------------
@@ -288,60 +299,104 @@ function triadName(i){return buildChord(i,'C').name}
 // ---------------- áudio ----------------
 let padBus, padNode=null, padPc=null;
 let ctx, master, synthBus, drumBus, analyser, noiseBuf, organWave;
+const pianoBufs={}; let pianoKeys=[];
+function hallIR(sec,curve){
+  const len=Math.floor(ctx.sampleRate*sec), ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c); let lp=0;
+    for(let i=0;i<len;i++){ lp=lp*.6+(Math.random()*2-1)*.4; d[i]=lp*Math.pow(1-i/len,curve); }}
+  return ir;
+}
+function loadPiano(){
+  const S=window.PIANO_SAMPLES||{};
+  Object.keys(S).forEach(k=>{
+    const bin=atob(S[k]), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    ctx.decodeAudioData(u8.buffer, buf=>{ pianoBufs[k]=buf; pianoKeys=Object.keys(pianoBufs).map(Number); }, ()=>{});
+  });
+}
 function initAudio(){
   if(ctx){ if(ctx.state!=='running') ctx.resume(); return; }
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   master=ctx.createGain(); master.gain.value=st.vol/100;
-  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.attack.value=.005; comp.release.value=.2;
+  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.3;
   analyser=ctx.createAnalyser(); analyser.fftSize=1024;
-  synthBus=ctx.createGain(); drumBus=ctx.createGain(); drumBus.gain.value=.8;
-  // reverb
-  const conv=ctx.createConvolver(), len=ctx.sampleRate*2.2, ir=ctx.createBuffer(2,len,ctx.sampleRate);
-  for(let c=0;c<2;c++){const d=ir.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
-  conv.buffer=ir; const wet=ctx.createGain(); wet.gain.value=.22;
+  synthBus=ctx.createGain(); drumBus=ctx.createGain(); drumBus.gain.value=.6;
+  // reverb de salão (igreja)
+  const conv=ctx.createConvolver(); conv.buffer=hallIR(3.4,2.2);
+  const wet=ctx.createGain(); wet.gain.value=.38;
   synthBus.connect(master); synthBus.connect(conv); conv.connect(wet); wet.connect(master);
   drumBus.connect(master); master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate); const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
-  const re=new Float32Array([0,1,.65,.45,0,.3,0,.18,.12]); organWave=ctx.createPeriodicWave(re,new Float32Array(re.length));
-  // pad de fundo: barramento próprio com reverb longo
-  padBus=ctx.createGain(); padBus.gain.value=st.padVol/100*0.9;
-  const pc=ctx.createConvolver(), pl=ctx.sampleRate*5, pir=ctx.createBuffer(2,pl,ctx.sampleRate);
-  for(let c=0;c<2;c++){const d=pir.getChannelData(c); for(let i=0;i<pl;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/pl,1.8);}
-  pc.buffer=pir; const pdry=ctx.createGain(), pwet=ctx.createGain(); pdry.gain.value=.5; pwet.gain.value=.55;
+  const re=new Float32Array([0,1,.5,.28,.12,.08,0,.04]); organWave=ctx.createPeriodicWave(re,new Float32Array(re.length));
+  // pad de fundo: barramento próprio com reverb bem longo
+  padBus=ctx.createGain(); padBus.gain.value=st.padVol/100*1.8;
+  const pc=ctx.createConvolver(); pc.buffer=hallIR(7,1.6);
+  const pdry=ctx.createGain(), pwet=ctx.createGain(); pdry.gain.value=.45; pwet.gain.value=.85;
   padBus.connect(pdry); pdry.connect(master); padBus.connect(pc); pc.connect(pwet); pwet.connect(master);
+  loadPiano();
   nextStep=ctx.currentTime+.05; setInterval(tick,25);
 }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
+TIMBRES.forEach(T=>{ LAYERS[T.id]=T; });
 
-function voice(midi, t, vel=1, dur=null){
-  const T=TIMBRES[st.tim], f=mtof(midi);
-  const g=ctx.createGain(), filt=ctx.createBiquadFilter();
-  filt.type='lowpass'; filt.frequency.value=Math.min(T.cut*(midi<48?.7:1),18000); filt.Q.value=T.q;
+// piano de cauda com amostras reais
+function pianoVoice(midi,t,vel){
+  if(!pianoKeys.length) return synthVoice(midi,t,vel,LAYERS['E-PIANO']);
+  let k=pianoKeys[0]; pianoKeys.forEach(x=>{ if(Math.abs(x-midi)<Math.abs(k-midi)) k=x; });
+  const src=ctx.createBufferSource(); src.buffer=pianoBufs[k]; src.playbackRate.value=Math.pow(2,(midi-k)/12);
+  const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1800+vel*5000;
+  const g=ctx.createGain(); g.gain.value=.9*vel;
+  src.connect(f); f.connect(g); g.connect(synthBus); src.start(t);
+  return {stop(at){ at=Math.max(at||ctx.currentTime,ctx.currentTime);
+    g.gain.cancelScheduledValues(at); g.gain.setValueAtTime(g.gain.value,at); g.gain.setTargetAtTime(0,at,.22); src.stop(at+1.6); }};
+}
+// coral "aah" (formantes) com vibrato suave
+function choirVoice(midi,t,vel,T){
+  const f=mtof(midi), g=ctx.createGain(), mix=ctx.createGain(); mix.gain.value=1;
+  const vib=ctx.createOscillator(), vg=ctx.createGain(); vib.frequency.value=4.8; vg.gain.value=9; vib.connect(vg);
+  const srcs=[-7,7].map(d=>{const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f; o.detune.value=d; vg.connect(o.detune); o.connect(mix); o.start(t); return o;});
+  vib.start(t); srcs.push(vib);
+  [[750,7,1],[1150,9,.55],[2500,10,.18]].forEach(([fr,q,a])=>{const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fr; bp.Q.value=q;
+    const ag=ctx.createGain(); ag.gain.value=a; mix.connect(bp); bp.connect(ag); ag.connect(g);});
+  return envelope(g,srcs,t,vel,T);
+}
+function envelope(g,srcs,t,vel,T){
+  const peak=T.g*vel;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+T.a); g.gain.setTargetAtTime(peak*T.s,t+T.a,T.dc/3);
+  g.connect(synthBus);
+  return {stop(at){ at=Math.max(at||ctx.currentTime,ctx.currentTime);
+    g.gain.cancelScheduledValues(at);
+    if(g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(at); else g.gain.setValueAtTime(g.gain.value,at);
+    g.gain.setTargetAtTime(0,at,T.r/4); srcs.forEach(o=>o.stop(at+T.r*2+.05)); }};
+}
+function synthVoice(midi,t,vel,T){
+  if(T.choir) return choirVoice(midi,t,vel,T);
+  const f=mtof(midi), g=ctx.createGain(), filt=ctx.createBiquadFilter();
+  filt.type='lowpass'; filt.frequency.value=Math.min(T.cut*(midi<48?.6:1),18000); filt.Q.value=T.q;
   const oscs=T.osc.map(o=>{
     const os=ctx.createOscillator(), og=ctx.createGain();
     if(o.t==='organ') os.setPeriodicWave(organWave); else os.type=o.t;
     os.frequency.value=f*(o.r||1); if(o.d) os.detune.value=o.d;
-    og.gain.value=o.g==null?1:o.g; os.connect(og); og.connect(g); os.start(t); return os;
+    og.gain.value=o.g==null?1:o.g; os.connect(og); og.connect(filt); os.start(t); return os;
   });
-  const peak=T.g*vel;
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+T.a);
-  g.gain.setTargetAtTime(peak*T.s,t+T.a,T.dc/3);
-  g.connect(filt); filt.connect(synthBus);
-  const v={stop(at){ at=Math.max(at||ctx.currentTime,ctx.currentTime);
-    g.gain.cancelScheduledValues(at);
-    if(g.gain.cancelAndHoldAtTime){g.gain.cancelAndHoldAtTime(at);} else g.gain.setValueAtTime(g.gain.value,at);
-    g.gain.setTargetAtTime(0,at,T.r/4); oscs.forEach(o=>o.stop(at+T.r*2+.05)); }};
+  const v=envelope(g,oscs,t,vel,T); filt.connect(g); return v;
+}
+function voice(midi, t, vel=1, dur=null, isBass=false){
+  const T=TIMBRES[st.tim]; const parts=[];
+  if(T.piano){ parts.push(pianoVoice(midi,t,vel*T.pg)); if(T.layer && !isBass) parts.push(synthVoice(midi,t,vel,LAYERS[T.layer])); }
+  else parts.push(synthVoice(midi,t,vel,T));
+  const v={stop(at){ parts.forEach(p=>p.stop(at)); }};
   if(dur!=null) v.stop(t+dur);
   return v;
 }
 function playChordVoices(ch,t,vel=1,dur=null){
-  const vs=[voice(ch.bass,t,vel*.9,dur)];
-  ch.notes.forEach(n=>vs.push(voice(n,t,vel*.85,dur)));
+  const vs=[voice(ch.bass,t,vel*.8,dur,true)];
+  ch.notes.forEach((n,i)=>vs.push(voice(n,t+(TIMBRES[st.tim].piano?i*.012:0),vel*.75,dur)));
   return vs;
 }
 
-// pad contínuo (estilo louvor): tônica, quinta, oitava e nona, sem terça -> serve para maior e menor
-function makePad(pc){
+const PAD_STYLES=['ANGELICAL','16-BIT'];
+// pad 16-bit (o primeiro): serras com filtro e brilho
+function makePadBit(pc){
   const t=ctx.currentTime, out=ctx.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(1,t+3.5);
   const filt=ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=1000; filt.Q.value=.8;
   const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.06; lg.gain.value=500; lfo.connect(lg); lg.connect(filt.frequency);
@@ -357,7 +412,6 @@ function makePad(pc){
       o.connect(og); og.connect(p); p.connect(filt); o.start(t); nodes.push(o);
     });
   });
-  // brilho (shimmer) agudo com respiração lenta
   const sh=ctx.createGain(); sh.gain.value=.018; const tl=ctx.createOscillator(), tg=ctx.createGain(); tl.frequency.value=.13; tg.gain.value=.014;
   tl.connect(tg); tg.connect(sh.gain); sh.connect(out); tl.start(t); nodes.push(tl);
   [base+36,base+43,base+48].forEach((m,i)=>{const o=ctx.createOscillator(), p=ctx.createStereoPanner(); o.type='sine'; o.frequency.value=mtof(m);
@@ -366,10 +420,41 @@ function makePad(pc){
   return {stop(){const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t);
     out.gain.linearRampToValueAtTime(0,t+3); nodes.forEach(n=>n.stop(t+3.2));}};
 }
+// pad angelical: cordas suaves + coral + brilho agudo, sem terça (serve para maior e menor)
+function makePad(pc){
+  const t=ctx.currentTime, out=ctx.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(1,t+4);
+  out.connect(padBus);
+  const nodes=[], base=36+pc;
+  const lfo=(fr,amt,target)=>{const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=fr; g.gain.value=amt; o.connect(g); g.connect(target); o.start(t); nodes.push(o);};
+  const pan=(v)=>{const p=ctx.createStereoPanner(); p.pan.value=v; return p;};
+  // 1) base quente (senoides)
+  [[base,.16],[base+12,.12],[base+19,.05]].forEach(([m,a])=>{const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=mtof(m); g.gain.value=a; o.connect(g); g.connect(out); o.start(t); nodes.push(o);});
+  // 2) cordas bem filtradas, abrindo e fechando devagar
+  const sf=ctx.createBiquadFilter(); sf.type='lowpass'; sf.frequency.value=650; sf.Q.value=.3; lfo(.05,220,sf.frequency);
+  const sg=ctx.createGain(); sg.gain.value=1; sf.connect(sg); sg.connect(out);
+  [[base+12,-.5],[base+19,.5],[base+24,-.2],[base+26,.3]].forEach(([m,p])=>[-11,11].forEach(d=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(), pn=pan(p+d/40); o.type='sawtooth'; o.frequency.value=mtof(m); o.detune.value=d; g.gain.value=.022;
+    o.connect(g); g.connect(pn); pn.connect(sf); o.start(t); nodes.push(o);}));
+  // 3) coral "aah" distante
+  const cm=ctx.createGain(), cg=ctx.createGain(); cg.gain.value=.5; lfo(.09,.18,cg.gain);
+  [[750,7,1],[1150,9,.5],[2600,10,.15]].forEach(([fr,q,a])=>{const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fr; bp.Q.value=q;
+    const ag=ctx.createGain(); ag.gain.value=a; cm.connect(bp); bp.connect(ag); ag.connect(cg);});
+  cg.connect(out);
+  const vib=ctx.createOscillator(), vg=ctx.createGain(); vib.frequency.value=4.5; vg.gain.value=7; vib.connect(vg); vib.start(t); nodes.push(vib);
+  [[base+24,-.4],[base+31,.4],[base+36,0]].forEach(([m,p])=>[-6,6].forEach(d=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(), pn=pan(p+d/30); o.type='sawtooth'; o.frequency.value=mtof(m); o.detune.value=d; vg.connect(o.detune);
+    g.gain.value=.05; o.connect(g); g.connect(pn); pn.connect(cm); o.start(t); nodes.push(o);}));
+  // 4) brilho celestial (oitavas altas respirando)
+  const sh=ctx.createGain(); sh.gain.value=.012; lfo(.11,.01,sh.gain); sh.connect(out);
+  [[base+36,-.6],[base+43,.6],[base+48,0],[base+50,.3]].forEach(([m,p])=>{const o=ctx.createOscillator(), pn=pan(p); o.type='sine'; o.frequency.value=mtof(m);
+    o.connect(pn); pn.connect(sh); o.start(t); nodes.push(o);});
+  return {stop(){const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t);
+    out.gain.linearRampToValueAtTime(0,t+3.5); nodes.forEach(n=>n.stop(t+3.7));}};
+}
 function togglePad(pc){
   initAudio();
   if(padPc===pc){ padNode.stop(); padNode=null; padPc=null; toast('PAD DESLIGADO'); }
-  else{ if(padNode) padNode.stop(); padNode=makePad(pc); padPc=pc; st.tom=pc; toast('PAD: '+NOTES[pc]); revoice(); }
+  else{ if(padNode) padNode.stop(); padNode=st.padStyle?makePadBit(pc):makePad(pc); padPc=pc; st.tom=pc; toast('PAD: '+NOTES[pc]); revoice(); }
   refresh();
 }
 
@@ -411,8 +496,8 @@ function runStep(s,t,spb){
   if(m==='ARPEJO'){
     const seq=[...held.notes, ...held.notes.slice(1,-1).reverse()];
     const n=seq[arpIdx%seq.length]; arpIdx++;
-    voice(n,t,s%4===0?1:.75,spb*1.4);
-    if(s%8===0) voice(held.bass,t,.8,spb*7);
+    voice(n,t,s%4===0?.9:.7,spb*4);
+    if(s%8===0) voice(held.bass,t,.75,spb*7,true);
   } else if(m==='PULSO'){
     if(s%2===0){ playChordVoices(held,t,s%4===0?1:.7,spb*1.3); }
   }
@@ -456,6 +541,7 @@ function refresh(){
   $('sTom').textContent=NOTES[st.tom]+' '+st.esc;
   $('sPad').textContent=padPc===null?'--':NOTES[padPc];
   document.querySelectorAll('.pk').forEach(k=>k.classList.toggle('on',+k.dataset.pc===padPc));
+  $('padStyleName').textContent=PAD_STYLES[st.padStyle];
   $('padVol').value=st.padVol; $('oPad').textContent=st.padVol;
   $('sOit').textContent=(st.oit>=0?'+':'')+st.oit;
   $('sTim').textContent=TIMBRES[st.tim].id; $('sMod').textContent=MODES[st.mod];
@@ -489,7 +575,11 @@ btn('btnSel',()=>{st.rit=(st.rit+1)%RHYTHMS.length; refresh(); toast('RITMO: '+R
 btn('btnStart',()=>{playing=!playing; if(playing){step=0; nextStep=ctx.currentTime+.06;} refresh(); toast(playing?'▶ PLAY':'■ STOP');});
 // sliders
 $('bpm').addEventListener('input',e=>{st.bpm=+e.target.value; refresh();});
-$('padVol').addEventListener('input',e=>{st.padVol=+e.target.value; if(padBus) padBus.gain.setTargetAtTime(st.padVol/100*0.9,ctx.currentTime,.05); refresh();});
+$('padStyleBtn').addEventListener('pointerdown',e=>{e.preventDefault(); buzz(); initAudio();
+  st.padStyle=(st.padStyle+1)%PAD_STYLES.length; toast('PAD: '+PAD_STYLES[st.padStyle]);
+  if(padPc!==null){ padNode.stop(); padNode=st.padStyle?makePadBit(padPc):makePad(padPc); }
+  refresh();});
+$('padVol').addEventListener('input',e=>{st.padVol=+e.target.value; if(padBus) padBus.gain.setTargetAtTime(st.padVol/100*1.8,ctx.currentTime,.05); refresh();});
 NOTES.forEach((n,pc)=>{const k=document.createElement('div'); k.className='pk'; k.dataset.pc=pc; k.textContent=n; $('padkeys').appendChild(k);
   k.addEventListener('pointerdown',e=>{e.preventDefault(); k.classList.add('down'); buzz(); togglePad(pc);});
   const up=()=>k.classList.remove('down'); k.addEventListener('pointerup',up); k.addEventListener('pointercancel',up); k.addEventListener('pointerleave',up);});
